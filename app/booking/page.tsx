@@ -8,6 +8,13 @@ import { BookingSearchForm } from "@/components/booking/booking-search-form";
 import { Button } from "@/components/ui/button";
 import SearchRoomCard from "@/components/booking/search-room-card";
 import { useEffect, useState } from "react";
+import { format, parseISO } from "date-fns";
+
+function parseValidDate(raw: string | null): Date | undefined {
+  if (!raw) return undefined;
+  const parsed = parseISO(raw);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
 
 export default function BookingPage() {
   const searchParams = useSearchParams();
@@ -15,8 +22,10 @@ export default function BookingPage() {
   const checkInRaw = searchParams.get("checkIn");
   const checkOutRaw = searchParams.get("checkOut");
 
-  const checkIn = checkInRaw ? new Date(checkInRaw) : undefined;
-  const checkOut = checkOutRaw ? new Date(checkOutRaw) : undefined;
+  const checkIn = parseValidDate(checkInRaw);
+  const checkOut = parseValidDate(checkOutRaw);
+  const checkInDateStr = checkIn ? format(checkIn, "yyyy-MM-dd") : undefined;
+  const checkOutDateStr = checkOut ? format(checkOut, "yyyy-MM-dd") : undefined;
   const guests = searchParams.get("guests") || undefined;
   const roomType = searchParams.get("roomType") || undefined;
   const branchId = searchParams.get("branchId") || undefined;
@@ -27,7 +36,7 @@ export default function BookingPage() {
   // ✅ Reset page when filters change
   useEffect(() => {
     setPage(1);
-  }, [guests, roomType, branchId]);
+  }, [guests, roomType, branchId, checkInDateStr, checkOutDateStr]);
 
   const { data, isLoading, isError } = useFilteredRooms(
     {
@@ -35,6 +44,8 @@ export default function BookingPage() {
       guests,
       roomType,
       branchId,
+      checkIn: checkInDateStr,
+      checkOut: checkOutDateStr,
     },
     page
   );

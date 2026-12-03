@@ -94,6 +94,8 @@ export function useFilteredRooms(filters: {
   branchId?: string;
   roomType?: string;
   guests?: string;
+  checkIn?: string;
+  checkOut?: string;
 } , page : number) {
   return useQuery({
     queryKey: ["rooms", filters , page],
