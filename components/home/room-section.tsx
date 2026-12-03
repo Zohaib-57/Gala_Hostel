@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Users } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import type { Room } from "@/lib/api/rooms";
+import { getRooms, type Room } from "@/lib/api/rooms";
+import { RoomThumbnailGallery } from "@/components/booking/room-thumbnail-gallery";
 
 export function RoomsSection() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -14,18 +13,14 @@ export function RoomsSection() {
 
   useEffect(() => {
     async function fetchRooms() {
-      const { data, error } = await supabase
-        .from("rooms")
-        .select("*")
-        .eq("status", "available")
-        .order("price", { ascending: true })
-        .limit(3);
-
-      if (!error && data) {
-        setRooms(data);
+      try {
+        const res = await getRooms("available", undefined, undefined, 1, 6);
+        setRooms(res.data ?? []);
+      } catch {
+        setRooms([]);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     }
 
     fetchRooms();
@@ -55,55 +50,55 @@ export function RoomsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {rooms.map((room) => {
-            const imageUrl =
-              Array.isArray(room.image_urls) && room.image_urls.length > 0
-                ? room.image_urls[0]
-                : "/room-placeholder.jpg";
-            return (
-              <div
-                key={room.id}
-                className="overflow-hidden rounded-lg bg-[#1e1e1e] border border-[#333] shadow-md hover:shadow-lg"
-              >
-                <div className="relative h-64 w-full overflow-hidden">
-                  <Image
-                    src={imageUrl}
-                    alt={`Room ${room.number}`}
-                    fill
-                    className="object-cover hover:scale-105 transition-transform"
-                  />
-                </div>
+        <div className="flex flex-wrap justify-center gap-8">
+          {rooms.map((room) => (
+            <div
+              key={room.id}
+              className="flex w-full flex-col overflow-hidden rounded-lg border border-[#333] bg-[#1e1e1e] shadow-md hover:shadow-lg md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.35rem)]"
+            >
+              <div className="p-3 pb-0">
+                <RoomThumbnailGallery
+                  images={room.image_urls}
+                  altPrefix={`Room ${room.number} - ${room.type}`}
+                  mainClassName="h-56 w-full rounded-md"
+                  thumbClassName="h-12 w-16"
+                />
+              </div>
 
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white">
-                    {room.type.charAt(0).toUpperCase() + room.type.slice(1)}{" "}
-                    Room
-                  </h3>
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xl font-bold text-white">
+                      {room.type.charAt(0).toUpperCase() + room.type.slice(1)}
+                    </h3>
+                    <span className="rounded bg-[#2b2b2b] px-2 py-0.5 text-xs text-gray-300">
+                      Room #{room.number}
+                    </span>
+                  </div>
 
                   <div className="mt-2 flex items-center text-sm text-gray-400">
                     <Users className="mr-1 h-4 w-4" />
                     <span>{room.max_guests} Guests</span>
                   </div>
+                </div>
 
-                  <div className="mt-4 flex items-center justify-between">
-                    <div>
-                      <span className="text-2xl font-bold text-white">
-                        PKR {room.price.toLocaleString()}
-                      </span>
-                      <span className="text-sm text-gray-400"> / night</span>
-                    </div>
-
-                    <Link href={`/booking?roomType=${room.type}`}>
-                      <Button className="bg-primary hover:bg-primary/90 text-white">
-                        Book Now
-                      </Button>
-                    </Link>
+                <div className="mt-4 flex items-center justify-between">
+                  <div>
+                    <span className="text-2xl font-bold text-white">
+                      PKR {room.price.toLocaleString()}
+                    </span>
+                    <span className="text-sm text-gray-400"> / night</span>
                   </div>
+
+                  <Link href={`/book/${room.id}`}>
+                    <Button className="bg-primary hover:bg-primary/90 text-white">
+                      Book Now
+                    </Button>
+                  </Link>
                 </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
         <div className="mt-12 text-center">

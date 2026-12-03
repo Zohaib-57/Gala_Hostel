@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Check, Users, Wifi } from "lucide-react";
 import type { Room } from "@/lib/api/rooms";
 import type { JSX } from "react";
+import { RoomThumbnailGallery } from "./room-thumbnail-gallery";
 
 interface RoomCardProps {
   room: Room;
@@ -22,22 +23,22 @@ export function RoomCard({ room, nights, onSelect }: RoomCardProps) {
 
   // PKR total calculation
   const totalPrice = Number(room.price) * nights;
-  // ✅ FIX: normalize nullable array
   const images: string[] = room.image_urls ?? [];
   return (
     <div className="border border-[#333] rounded-lg overflow-hidden bg-[#1e1e1e]">
-      <div className="grid grid-cols-1 md:grid-cols-3">
-        {/* ROOM IMAGE */}
-        <div className="relative h-48 md:h-full">
-          <img
-            src={images[0] || "/room-placeholder.jpg"}
-            alt={`${room.type} Room`}
-            className="h-full w-full object-cover"
+      <div className="flex flex-col md:flex-row">
+        {/* ROOM IMAGE + FLEX THUMBNAILS */}
+        <div className="md:w-72 shrink-0 bg-black/40 p-3">
+          <RoomThumbnailGallery
+            images={images}
+            altPrefix={`${room.type} Room ${room.number}`}
+            mainClassName="h-44 w-full rounded-md"
+            thumbClassName="h-12 w-16"
           />
         </div>
 
         {/* ROOM INFO */}
-        <div className="p-6 md:col-span-2">
+        <div className="flex-1 p-6">
           <div className="flex flex-col h-full justify-between">
             <div>
               <div className="flex items-center justify-between">

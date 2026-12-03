@@ -51,7 +51,7 @@ INSERT INTO public.settings (
     true
 ) ON CONFLICT (id) DO NOTHING;
 
--- Insert sample rooms
+-- Insert sample rooms (each with a unique cover thumbnail and 3 distinct gallery images)
 INSERT INTO public.rooms (
     id,
     branch_id,
@@ -62,7 +62,7 @@ INSERT INTO public.rooms (
     status,
     amenities,
     image_urls
-) VALUES 
+) VALUES
 (
     'c3d4e5f6-a7b8-9012-cdef-123456789012',
     'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
@@ -72,18 +72,40 @@ INSERT INTO public.rooms (
     2,
     'available',
     ARRAY['WiFi', 'Air Conditioning', 'King Bed', 'Room Service', 'Smart TV', 'Balcony'],
-    ARRAY['/room-placeholder.jpg']
+    ARRAY['/rooms/deluxe-king.jpg', '/rooms/marble-bathroom.jpg', '/rooms/suite-lounge.jpg']
 ),
 (
     'd4e5f6a7-b8c9-0123-def1-234567890123',
     'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     '102',
     'Executive Room',
-    12000.00,
+    18500.00,
     2,
     'available',
-    ARRAY['WiFi', 'Air Conditioning', 'Queen Bed', 'Workspace', 'Smart TV'],
-    ARRAY['/room-placeholder.jpg']
+    ARRAY['WiFi', 'Air Conditioning', 'King Bed', 'Work Desk', 'Lounge Sofa', 'Smart TV'],
+    ARRAY['/rooms/executive-room.jpg', '/rooms/suite-lounge.jpg', '/rooms/marble-bathroom.jpg']
+),
+(
+    'f1a2b3c4-d5e6-7890-1234-567890abcdef',
+    'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    '103',
+    'Standard Room',
+    8500.00,
+    2,
+    'available',
+    ARRAY['WiFi', 'Air Conditioning', 'Queen Bed', 'Smart TV', 'Tea & Coffee Maker'],
+    ARRAY['/rooms/standard-room.jpg', '/room-service.jpg', '/rooms/marble-bathroom.jpg']
+),
+(
+    'a2b3c4d5-e6f7-8901-2345-678901bcdef0',
+    'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    '104',
+    'Standard Twin',
+    9500.00,
+    2,
+    'available',
+    ARRAY['WiFi', 'Air Conditioning', 'Twin Beds', 'Workspace', 'Free Parking'],
+    ARRAY['/rooms/twin-room.jpg', '/parking.jpg', '/room-service.jpg']
 ),
 (
     'e5f6a7b8-c9d0-1234-ef12-345678901234',
@@ -93,6 +115,47 @@ INSERT INTO public.rooms (
     22000.00,
     4,
     'available',
-    ARRAY['WiFi', 'Air Conditioning', '2 Double Beds', 'Kitchenette', 'Dining Area', 'Smart TV'],
-    ARRAY['/room-placeholder.jpg']
-) ON CONFLICT (id) DO NOTHING;
+    ARRAY['WiFi', 'Air Conditioning', '2 Double Beds', 'Dining Area', 'Smart TV', 'Mini Fridge'],
+    ARRAY['/rooms/family-suite.jpg', '/rooms/suite-lounge.jpg', '/room-service.jpg']
+),
+(
+    'b3c4d5e6-f7a8-9012-3456-789012cdef01',
+    'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    '202',
+    'Deluxe Balcony',
+    16500.00,
+    3,
+    'available',
+    ARRAY['WiFi', 'Air Conditioning', 'King Bed', 'Private Balcony', 'Room Service', 'Smart TV'],
+    ARRAY['/rooms/deluxe-balcony.jpg', '/rooms/marble-bathroom.jpg', '/room-service.jpg']
+),
+(
+    'c4d5e6f7-a8b9-0123-4567-890123def012',
+    'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    '301',
+    'Royal Suite',
+    32000.00,
+    4,
+    'available',
+    ARRAY['WiFi', 'Air Conditioning', 'King Bed', 'Private Lounge', 'Soaking Tub', 'Butler Service'],
+    ARRAY['/rooms/royal-suite.jpg', '/rooms/suite-lounge.jpg', '/rooms/marble-bathroom.jpg']
+),
+(
+    'd5e6f7a8-b9c0-1234-5678-901234ef0123',
+    'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    '302',
+    'Penthouse Suite',
+    45000.00,
+    6,
+    'available',
+    ARRAY['WiFi', 'Panoramic View', 'King Bed', 'Private Lounge', 'Spa Bath', 'VIP Airport Transfer'],
+    ARRAY['/rooms/penthouse-suite.jpg', '/rooms/royal-suite.jpg', '/rooms/marble-bathroom.jpg']
+)
+ON CONFLICT (id) DO UPDATE SET
+    number = EXCLUDED.number,
+    type = EXCLUDED.type,
+    price = EXCLUDED.price,
+    max_guests = EXCLUDED.max_guests,
+    status = EXCLUDED.status,
+    amenities = EXCLUDED.amenities,
+    image_urls = EXCLUDED.image_urls;

@@ -22,7 +22,7 @@ export default function BookingPage() {
   const branchId = searchParams.get("branchId") || undefined;
 
   const [page, setPage] = useState(1);
-  const pageSize = 6;
+  const pageSize = 8;
 
   // ✅ Reset page when filters change
   useEffect(() => {
@@ -41,6 +41,7 @@ export default function BookingPage() {
 
   const rooms = data?.data ?? [];
   const total = data?.count ?? 0;
+  const isFallback = Boolean(data?.isFallback);
   const totalPages = Math.ceil(total / pageSize);
 
   return (
@@ -122,10 +123,16 @@ export default function BookingPage() {
             </div>
           )}
 
+          {isFallback && (
+            <div className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+              Showing local sample rooms from <code className="text-amber-300">supabase/seed.sql</code> because the Supabase host in <code className="text-amber-300">.env</code> is currently unreachable.
+            </div>
+          )}
+
           {/* Rooms list */}
           {!isLoading && !isError && rooms.length > 0 && (
             <>
-              <div className="space-y-8">
+              <div className="flex flex-col gap-6">
                 {rooms.map((room) => (
                   <SearchRoomCard key={room.id} room={room} />
                 ))}

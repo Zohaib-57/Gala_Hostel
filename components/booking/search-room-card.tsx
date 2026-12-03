@@ -4,6 +4,7 @@ import type { Room } from "@/lib/api/rooms";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { useRouter, useSearchParams } from "next/navigation";
+import { RoomThumbnailGallery } from "./room-thumbnail-gallery";
 
 const SearchRoomCard = ({ room }: { room: Room }) => {
   const router = useRouter();
@@ -13,7 +14,6 @@ const SearchRoomCard = ({ room }: { room: Room }) => {
   const checkOut = searchParams.get("checkOut");
   const branchId = room.branch_id;
 
-  // ✅ FIX: normalize nullable array
   const images: string[] = room.image_urls ?? [];
 
   const handleBookNow = () => {
@@ -28,12 +28,13 @@ const SearchRoomCard = ({ room }: { room: Room }) => {
   return (
     <Card className="bg-[#1e1e1e] border-[#333] overflow-hidden text-white">
       <div className="flex flex-col md:flex-row">
-        {/* IMAGE */}
-        <div className="md:w-64 h-48 bg-black">
-          <img
-            src={images[0] || "/room-placeholder.jpg"}
-            alt={`Room ${room.number}`}
-            className="h-full w-full object-cover"
+        {/* IMAGE + FLEX THUMBNAILS */}
+        <div className="md:w-72 shrink-0 bg-black/40 p-3">
+          <RoomThumbnailGallery
+            images={images}
+            altPrefix={`Room ${room.number}`}
+            mainClassName="h-44 w-full rounded-md"
+            thumbClassName="h-12 w-16"
           />
         </div>
 
