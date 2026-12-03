@@ -200,6 +200,12 @@ export default function CheckoutRedirectPage() {
           </p>
         </div>
 
+        {error && (
+          <div className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+            {error}
+          </div>
+        )}
+
         <Button
           className="w-full bg-green-600 hover:bg-green-700 text-white mb-3 h-12"
           onClick={handleCheckout}

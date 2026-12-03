@@ -64,12 +64,13 @@ export async function getBookingById(id: string) {
 }
 
 export async function createBooking(booking: BookingInsert) {
-  // 1. Check for overlaps
+  // 1. Check for overlaps against non-cancelled bookings
   const { data: conflicts, error: overlapError } = await supabase
     .from("bookings")
     .select("id")
     .eq("room_id", booking.room_id)
-    .not("status", "eq", "past")
+    .neq("status", "cancelled")
+    .neq("payment_status", "cancelled")
     .lt("check_in", booking.check_out)
     .gt("check_out", booking.check_in);
 
@@ -125,7 +126,11 @@ export async function createBooking(booking: BookingInsert) {
     throw new Error(`Failed to fetch room price: ${roomError?.message}`);
   }
 
-  const totalAmount = nights * room.price;
+  const baseAmount = nights * room.price;
+  const totalAmount =
+    typeof booking.total_amount === "number" && booking.total_amount > 0
+      ? booking.total_amount
+      : baseAmount;
 
   // 5. Create booking
   const { data, error } = await supabase
