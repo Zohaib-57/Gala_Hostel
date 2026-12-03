@@ -26,6 +26,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useSignUp } from "@/hooks/use-auth";
 import { toast } from "@/components/ui/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -88,9 +89,13 @@ export default function RegisterPage() {
         });
       }
 
+      const requiresEmailVerification = !data?.session;
+
       toast({
         title: "Registration successful",
-        description: "Your account has been created. Please sign in.",
+        description: requiresEmailVerification
+          ? "Account created! Please check your email to confirm your address before signing in."
+          : "Your account has been created. Please sign in.",
       });
 
       router.push("/login");
@@ -167,8 +172,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input
-                        type="password"
+                      <PasswordInput
                         placeholder="••••••••"
                         {...field}
                       />
@@ -185,8 +189,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Confirm Password</FormLabel>
                     <FormControl>
-                      <Input
-                        type="password"
+                      <PasswordInput
                         placeholder="••••••••"
                         {...field}
                       />

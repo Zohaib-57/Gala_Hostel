@@ -7,8 +7,9 @@ import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { AuthGate } from "@/components/auth-gate";
+import { useAuth } from "@/components/auth-provider";
 
 export default function DashboardLayout({
   children,
@@ -16,6 +17,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { signOut } = useAuth();
 
   return (
     <AuthGate>
@@ -37,6 +39,10 @@ export default function DashboardLayout({
           </div>
           <div className="flex items-center gap-2">
             <ModeToggle />
+            <Button variant="outline" size="sm" onClick={signOut}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Sign Out
+            </Button>
             <UserNav />
           </div>
         </header>

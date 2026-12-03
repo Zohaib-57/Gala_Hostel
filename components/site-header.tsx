@@ -3,14 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Hotel, Menu, X } from "lucide-react";
+import { Hotel, LogOut, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth-provider";
 
 export function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const pathname = usePathname();
-  const { user, isAdmin, isEmployee } = useAuth();
+  const { user, isAdmin, isEmployee, signOut } = useAuth();
 
   // Do not render this public navbar inside dashboard routes (dashboard has its own layout)
   if (pathname.startsWith("/dashboard")) {
@@ -26,6 +27,28 @@ export function SiteHeader() {
   ];
 
   const hasStaffAccess = isAdmin || isEmployee;
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    setMobileMenuOpen(false);
+    try {
+      await signOut();
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  const renderSignOutButton = (fullWidth = false) => (
+    <Button
+      variant="outline"
+      onClick={handleSignOut}
+      disabled={isSigningOut}
+      className={`${fullWidth ? "w-full " : ""}border-white/20 bg-white/5 text-white hover:bg-white/10`}
+    >
+      <LogOut className="mr-2 h-4 w-4" />
+      {isSigningOut ? "Signing out..." : "Sign Out"}
+    </Button>
+  );
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#121212]/95 backdrop-blur-md">
@@ -51,20 +74,26 @@ export function SiteHeader() {
           ))}
 
           {user && hasStaffAccess ? (
-            <Link href="/dashboard">
-              <Button
-                variant="outline"
-                className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
-              >
-                Dashboard
-              </Button>
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard">
+                <Button
+                  variant="outline"
+                  className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  Dashboard
+                </Button>
+              </Link>
+              {renderSignOutButton()}
+            </div>
           ) : user ? (
-            <Link href="/booking">
-              <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
-                Book a Room
-              </Button>
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/booking">
+                <Button className="bg-emerald-600 text-white hover:bg-emerald-700">
+                  Book a Room
+                </Button>
+              </Link>
+              {renderSignOutButton()}
+            </div>
           ) : (
             <div className="flex items-center gap-3">
               <Link href="/login">
@@ -120,14 +149,29 @@ export function SiteHeader() {
             ))}
             <div className="pt-2">
               {user && hasStaffAccess ? (
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <Button className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
-                    Staff Dashboard
-                  </Button>
-                </Link>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Button className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
+                      Staff Dashboard
+                    </Button>
+                  </Link>
+                  {renderSignOutButton(true)}
+                </div>
+              ) : user ? (
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href="/booking"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Button className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
+                      Book a Room
+                    </Button>
+                  </Link>
+                  {renderSignOutButton(true)}
+                </div>
               ) : (
                 <div className="flex flex-col gap-2">
                   <Link

@@ -82,13 +82,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setIsAdmin(false);
-    setIsEmployee(false);
-    setUserBranchId(null);
-    setIsLoading(false);
-    router.push("/login");
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      setUser(null);
+      setIsAdmin(false);
+      setIsEmployee(false);
+      setUserBranchId(null);
+      setIsLoading(false);
+      router.push("/login");
+      router.refresh();
+    }
   };
 
   return (

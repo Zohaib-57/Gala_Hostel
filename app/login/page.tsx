@@ -26,6 +26,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useSignIn } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { toast } from "@/components/ui/use-toast";
@@ -50,8 +51,8 @@ export default function LoginPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "test@gmail.com",
-      password: "123456",
+      email: "",
+      password: "",
     },
   });
 
@@ -84,11 +85,32 @@ export default function LoginPage() {
         description: "You have been logged in successfully.",
       });
       window.location.href = targetPath;
-    } catch (error) {
-      setError("Invalid email or password. Please try again.");
+    } catch (error: any) {
+      const rawMessage = error?.message || "";
+      const lower = rawMessage.toLowerCase();
+      let friendlyMessage = "Invalid email or password. Please try again.";
+
+      if (lower.includes("email not confirmed")) {
+        friendlyMessage =
+          "Your email address has not been confirmed yet. Please check your inbox for the verification link.";
+      } else if (
+        lower.includes("failed to fetch") ||
+        lower.includes("fetch failed") ||
+        lower.includes("network")
+      ) {
+        friendlyMessage =
+          "Unable to reach Supabase authentication server. Please verify your connection and .env configuration.";
+      } else if (
+        rawMessage &&
+        !lower.includes("invalid login credentials")
+      ) {
+        friendlyMessage = rawMessage.replace(/^Error signing in:\s*/i, "");
+      }
+
+      setError(friendlyMessage);
       toast({
         title: "Login failed",
-        description: "Invalid email or password. Please try again.",
+        description: friendlyMessage,
         variant: "destructive",
       });
     } finally {
@@ -138,8 +160,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input
-                        type="password"
+                      <PasswordInput
                         placeholder="••••••••"
                         {...field}
                       />
